@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>إدارة المهام الاحترافية | TaskMaster Pro</title>
+    <style>
+        :root { --primary: #6366f1; --bg: #f3f4f6; --text: #1f2937; }
+        body { background: var(--bg); font-family: 'Segoe UI', Tahoma, sans-serif; display: flex; justify-content: center; padding: 40px; margin: 0; }
+        .app-container { width: 100%; max-width: 600px; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input[type="text"] { flex: 1; padding: 12px; border: 2px solid #e5e7eb; border-radius: 10px; outline: none; transition: 0.3s; }
+        input[type="text"]:focus { border-color: var(--primary); }
+        .btn-add { background: var(--primary); color: white; border: none; padding: 12px 25px; border-radius: 10px; cursor: pointer; font-weight: bold; }
+        .task-list { list-style: none; padding: 0; }
+        .task-item { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 15px; border-radius: 12px; margin-bottom: 10px; border: 1px solid #f1f1f1; transition: 0.3s; }
+        .task-item:hover { transform: translateX(-5px); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .task-text { flex: 1; margin-right: 10px; color: var(--text); }
+        .task-text.completed { text-decoration: line-through; opacity: 0.5; }
+        .actions { display: flex; gap: 8px; }
+        .btn-action { border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: bold; }
+        .done { background: #dcfce7; color: #15803d; }
+        .delete { background: #fee2e2; color: #b91c1c; }
+        .stats { margin-top: 20px; font-size: 14px; color: #6b7280; border-top: 1px solid #eee; padding-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h2 style="margin:0;">مهامي اليومية 📝</h2>
+        <span id="dateText" style="color: #6366f1; font-weight: bold;"></span>
+    </div>
+
+    <div class="input-group">
+        <input type="text" id="taskInput" placeholder="أضف مهمة جديدة أو مشروع...">
+        <button class="btn-add" onclick="addTask()">إضافة</button>
+    </div>
+
+    <ul class="task-list" id="taskList"></ul>
+
+    <div class="stats">
+        إجمالي المهام: <span id="totalTasks">0</span> | المكتملة: <span id="completedTasks">0</span>
+    </div>
+</div>
+
+<script>
+    let tasks = JSON.parse(localStorage.getItem('myTasks')) || [];
+
+    function updateUI() {
+        const list = document.getElementById('taskList');
+        list.innerHTML = '';
+        
+        tasks.forEach((task, index) => {
+            const li = document.createElement('li');
+            li.className = 'task-item';
+            li.innerHTML = `
+                <span class="task-text ${task.done ? 'completed' : ''}">${task.text}</span>
+                <div class="actions">
+                    <button class="btn-action done" onclick="toggleTask(${index})">✓</button>
+                    <button class="btn-action delete" onclick="deleteTask(${index})">✕</button>
+                </div>
+            `;
+            list.appendChild(li);
+        });
+
+        document.getElementById('totalTasks').innerText = tasks.length;
+        document.getElementById('completedTasks').innerText = tasks.filter(t => t.done).length;
+        localStorage.setItem('myTasks', JSON.stringify(tasks));
+    }
+
+    function addTask() {
+        const input = document.getElementById('taskInput');
+        if (input.value.trim()) {
+            tasks.push({ text: input.value, done: false });
+            input.value = '';
+            updateUI();
+        }
+    }
+
+    function toggleTask(index) {
+        tasks[index].done = !tasks[index].done;
+        updateUI();
+    }
+
+    function deleteTask(index) {
+        tasks.splice(index, 1);
+        updateUI();
+    }
+
+    // عرض التاريخ
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('dateText').innerText = new Date().toLocaleDateString('ar-EG', options);
+
+    updateUI();
+</script>
+
+</body>
+</html>
